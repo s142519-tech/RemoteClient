@@ -1,0 +1,107 @@
+﻿@page
+@model RemoteClient.Pages.ApiTest.IndexModel
+@{
+}
+
+<h2>Q2(b) – Remote Web API Client</h2>
+
+<label>API Base URL:</label>
+<br />
+<input id="api" value="https://localhost:7206" style="width:420px" />
+<br />
+<br />
+
+<!-- Simple inputs to test -->
+From:
+<input id="from" value="A" />
+To:
+<input id="to" value="B" />
+Date (yyyy-mm-dd):
+<input id="date" value="2025-12-24" />
+<br />
+<br />
+
+PassengerId:
+<input id="pid" value="1" />
+RideId:
+<input id="rideId" value="1" />
+RequestId:
+<input id="reqId" value="1" />
+<br />
+<br />
+
+<button onclick="searchRides()">GET (Search Rides)</button>
+<button onclick="getMyRequests()">GET (My Requests)</button>
+<button onclick="addRequest()">POST (Add Request)</button>
+<button onclick="updateRequest()">PUT (Update Request)</button>
+<button onclick="deleteRequest()">DELETE (Delete Request)</button>
+
+<pre id="result" style="margin-top:20px; background:#f4f4f4; padding:10px;"></pre>
+
+<script>
+    const output = document.getElementById("result");
+
+    function base() {
+      return document.getElementById("api").value;
+    }
+
+    async function searchRides() {
+      const from = document.getElementById("from").value;
+      const to = document.getElementById("to").value;
+      const date = document.getElementById("date").value;
+
+      const url = `${base()}/api/PassengerApi/rides?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}&date=${encodeURIComponent(date)}`;
+      const r = await fetch(url);
+      output.textContent = await r.text();
+    }
+
+    async function getMyRequests() {
+      const pid = document.getElementById("pid").value;
+      const url = `${base()}/api/PassengerApi/requests?passengerId=${encodeURIComponent(pid)}`;
+      const r = await fetch(url);
+      output.textContent = await r.text();
+    }
+
+    async function addRequest() {
+      const pid = parseInt(document.getElementById("pid").value);
+      const rideId = parseInt(document.getElementById("rideId").value);
+
+      const r = await fetch(`${base()}/api/PassengerApi/requests`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ passengerId: pid, rideId: rideId })
+      });
+
+      output.textContent = await r.text();
+    }
+
+    async function updateRequest() {
+      const reqId = parseInt(document.getElementById("reqId").value);
+      const pid = parseInt(document.getElementById("pid").value);
+      const rideId = parseInt(document.getElementById("rideId").value);
+
+      // This must match your RideRequest model fields
+      const body = {
+        requestId: reqId,
+        passengerId: pid,
+        rideId: rideId,
+        status: "Approved"
+      };
+
+      const r = await fetch(`${base()}/api/PassengerApi/requests/${reqId}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      });
+
+      output.textContent = await r.text();
+    }
+
+    async function deleteRequest() {
+      const reqId = document.getElementById("reqId").value;
+      const r = await fetch(`${base()}/api/PassengerApi/requests/${reqId}`, {
+        method: "DELETE"
+      });
+      output.textContent = await r.text();
+    }
+</script>
